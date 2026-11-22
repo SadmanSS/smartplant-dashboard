@@ -10,8 +10,8 @@
 // 1. WIFI CONFIGURATION
 // ==========================================
 
-const char* WIFI_SSID = "YOUR_WIFI_NAME";
-const char* WIFI_PASSWORD = "YOUR_WIFI_PASSWORD";
+const char* WIFI_SSID = "Arrow";
+const char* WIFI_PASSWORD = "577899644";
 
 // ==========================================
 // 2. MQTT CONFIGURATION
@@ -20,8 +20,8 @@ const char* WIFI_PASSWORD = "YOUR_WIFI_PASSWORD";
 const char* MQTT_SERVER = "broker.mqtty.com";
 const int MQTT_PORT = 8883;
 
-const char* MQTT_USERNAME = "YOUR_MQTT_USERNAME";
-const char* MQTT_PASSWORD = "YOUR_MQTT_PASSWORD";
+const char* MQTT_USERNAME = "mq-gnerltw7ig";
+const char* MQTT_PASSWORD = "Q4YV2R3NN3HNYBGLP4IYVFZSVS";
 
 const char* MQTT_TOPIC = "smartplant/live";
 

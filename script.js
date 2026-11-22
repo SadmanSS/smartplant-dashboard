@@ -53,8 +53,8 @@ const deviceMiniStatus = document.getElementById("deviceMiniStatus");
 const MQTT_BROKER = "wss://broker.mqtty.com:8884/mqtt";
 
 // Use the SAME MQTT account as the ESP32 firmware.
-const MQTT_USERNAME = "YOUR_MQTT_USERNAME";
-const MQTT_PASSWORD = "YOUR_MQTT_PASSWORD";
+const MQTT_USERNAME = "mq-6e7ls2gsp3";
+const MQTT_PASSWORD = "I6CG23GUZKAUD3DNNWYKXE5UU7";
 
 const MQTT_TOPIC = "smartplant/live";
 
