@@ -1,12 +1,12 @@
 
 /* =========================================
-   PLANTSENSE - LIVE MQTT DASHBOARD v1.1
-   ESP32 + 5 SENSOR MONITORING
+   PLANTSENSE - LIVE MQTT DASHBOARD v1.2
+   ESP32 + 6 SENSOR MONITORING
 ========================================= */
 
 
 /* =========================================
-   DASHBOARD ELEMENTS
+   1. DASHBOARD ELEMENTS
 ========================================= */
 
 // Soil Moisture
@@ -18,7 +18,7 @@ const moistureStatus = document.getElementById("moistureStatus");
 const temperatureValue = document.getElementById("temperatureValue");
 const temperatureStatus = document.getElementById("temperatureStatus");
 
-// Soil Temperature (DS18B20)
+// Soil Temperature
 const soilTemperatureValue = document.getElementById("soilTemperatureValue");
 const soilTemperatureStatus = document.getElementById("soilTemperatureStatus");
 
@@ -29,6 +29,10 @@ const humidityStatus = document.getElementById("humidityStatus");
 // Light
 const lightValue = document.getElementById("lightValue");
 const lightStatus = document.getElementById("lightStatus");
+
+// Rain
+const rainValue = document.getElementById("rainValue");
+const rainStatus = document.getElementById("rainStatus");
 
 // Connection
 const connectionBadge = document.getElementById("connectionBadge");
@@ -43,17 +47,17 @@ const deviceMiniStatus = document.getElementById("deviceMiniStatus");
 
 
 /* =========================================
-   MQTT CONFIGURATION
+   2. MQTT CONFIGURATION
 ========================================= */
 
 const MQTT_BROKER = "wss://broker.mqtty.com:8884/mqtt";
 
-const MQTT_USERNAME = "mq-6e7ls2gsp3";
-const MQTT_PASSWORD = "I6CG23GUZKAUD3DNNWYKXE5UU7";
+// Use the SAME MQTT account as the ESP32 firmware.
+const MQTT_USERNAME = "YOUR_MQTT_USERNAME";
+const MQTT_PASSWORD = "YOUR_MQTT_PASSWORD";
 
 const MQTT_TOPIC = "smartplant/live";
 
-// ESP32 publishes every 2 seconds.
 const DEVICE_TIMEOUT = 7000;
 
 let lastMessageTime = 0;
@@ -61,7 +65,7 @@ let deviceIsOnline = false;
 
 
 /* =========================================
-   CONNECTION STATUS
+   3. CONNECTION STATUS
 ========================================= */
 
 function setConnectionStatus(status, message) {
@@ -79,7 +83,7 @@ function setConnectionStatus(status, message) {
 
 
 /* =========================================
-   SENSOR VALUE VALIDATION
+   4. SENSOR VALUE VALIDATION
 ========================================= */
 
 function isValidNumber(value) {
@@ -92,7 +96,7 @@ function isValidNumber(value) {
 
 
 /* =========================================
-   CLEAR DASHBOARD
+   5. CLEAR DASHBOARD
 ========================================= */
 
 function clearDashboard() {
@@ -113,12 +117,15 @@ function clearDashboard() {
     lightValue.textContent = "--";
     lightStatus.textContent = "No data";
 
+    rainValue.textContent = "--";
+    rainStatus.textContent = "No data";
+
     lastUpdate.textContent = "--";
 }
 
 
 /* =========================================
-   DEVICE OFFLINE
+   6. DEVICE OFFLINE
 ========================================= */
 
 function setDeviceOffline(message = "Device off") {
@@ -138,7 +145,7 @@ function setDeviceOffline(message = "Device off") {
 
 
 /* =========================================
-   SENSOR STATUS FUNCTIONS
+   7. SENSOR STATUS FUNCTIONS
 ========================================= */
 
 // Soil Moisture
@@ -185,14 +192,14 @@ function getHumidityStatus(value) {
 
 
 /* =========================================
-   UPDATE DASHBOARD
+   8. UPDATE DASHBOARD
 ========================================= */
 
 function updateDashboard(data) {
 
 
     // -------------------------------------
-    // 1. SOIL MOISTURE
+    // SOIL MOISTURE
     // -------------------------------------
 
     if (isValidNumber(data.moisture)) {
@@ -217,7 +224,7 @@ function updateDashboard(data) {
 
 
     // -------------------------------------
-    // 2. AIR TEMPERATURE
+    // AIR TEMPERATURE
     // -------------------------------------
 
     if (isValidNumber(data.temperature)) {
@@ -241,7 +248,7 @@ function updateDashboard(data) {
 
 
     // -------------------------------------
-    // 3. SOIL TEMPERATURE - DS18B20
+    // SOIL TEMPERATURE
     // -------------------------------------
 
     if (isValidNumber(data.soilTemperature)) {
@@ -273,7 +280,7 @@ function updateDashboard(data) {
 
 
     // -------------------------------------
-    // 4. AIR HUMIDITY
+    // AIR HUMIDITY
     // -------------------------------------
 
     if (isValidNumber(data.humidity)) {
@@ -297,7 +304,7 @@ function updateDashboard(data) {
 
 
     // -------------------------------------
-    // 5. LIGHT SENSOR
+    // LIGHT SENSOR
     // -------------------------------------
 
     if (["Bright", "Dark"].includes(data.light)) {
@@ -317,7 +324,37 @@ function updateDashboard(data) {
 
 
     // -------------------------------------
-    // 6. LAST UPDATE
+    // RAIN SENSOR
+    // -------------------------------------
+
+    if (
+        data.rainStatus === "RAINING" ||
+        data.rainStatus === "NOT RAINING"
+    ) {
+
+        rainStatus.textContent = data.rainStatus;
+
+        if (data.rainStatus === "RAINING") {
+            rainValue.textContent = "🌧️ Raining";
+        } else {
+            rainValue.textContent = "☀️ Dry";
+        }
+
+    } else {
+
+        rainValue.textContent = "--";
+        rainStatus.textContent = "Sensor error";
+    }
+
+    // Show the raw rain reading in the console
+    if (isValidNumber(data.rainRaw)) {
+
+        console.log("Rain raw reading:", data.rainRaw);
+    }
+
+
+    // -------------------------------------
+    // LAST UPDATE
     // -------------------------------------
 
     lastUpdate.textContent =
@@ -325,7 +362,7 @@ function updateDashboard(data) {
 
 
     // -------------------------------------
-    // 7. DEVICE STATUS
+    // DEVICE STATUS
     // -------------------------------------
 
     setConnectionStatus("connected", "Device connected");
@@ -341,7 +378,7 @@ function updateDashboard(data) {
 
 
 /* =========================================
-   INITIAL DASHBOARD STATE
+   9. INITIAL DASHBOARD STATE
 ========================================= */
 
 clearDashboard();
@@ -354,7 +391,7 @@ dataStatus.textContent = "Connecting to MQTT";
 
 
 /* =========================================
-   CONNECT TO MQTT BROKER
+   10. CONNECT TO MQTT BROKER
 ========================================= */
 
 const client = mqtt.connect(MQTT_BROKER, {
@@ -376,12 +413,12 @@ const client = mqtt.connect(MQTT_BROKER, {
 
 
 /* =========================================
-   MQTT CONNECTED
+   11. MQTT CONNECTED
 ========================================= */
 
 client.on("connect", function () {
 
-    console.log("Connected to mqtty!");
+    console.log("Connected to MQTT broker!");
 
     setConnectionStatus("connecting", "Waiting for device...");
 
@@ -407,7 +444,7 @@ client.on("connect", function () {
 
 
 /* =========================================
-   RECEIVE SENSOR DATA
+   12. RECEIVE SENSOR DATA
 ========================================= */
 
 client.on("message", function (topic, message) {
@@ -421,10 +458,7 @@ client.on("message", function (topic, message) {
         console.log("Received sensor data:", data);
 
 
-        // ---------------------------------
-        // VALIDATE REQUIRED SENSOR DATA
-        // ---------------------------------
-
+        // Validate required sensor data
         const moisture = Number(data.moisture);
 
         const validMoisture =
@@ -435,8 +469,12 @@ client.on("message", function (topic, message) {
         const validLight =
             ["Bright", "Dark"].includes(data.light);
 
+        const validRain =
+            data.rainStatus === "RAINING" ||
+            data.rainStatus === "NOT RAINING";
+
         const validPayload =
-            validMoisture && validLight;
+            validMoisture && validLight && validRain;
 
 
         if (!validPayload) {
@@ -447,17 +485,11 @@ client.on("message", function (topic, message) {
         }
 
 
-        // ---------------------------------
-        // RECORD LATEST MESSAGE
-        // ---------------------------------
-
+        // Record latest message
         lastMessageTime = Date.now();
 
 
-        // ---------------------------------
-        // UPDATE DASHBOARD
-        // ---------------------------------
-
+        // Update dashboard
         updateDashboard({
 
             moisture: data.moisture,
@@ -468,7 +500,11 @@ client.on("message", function (topic, message) {
 
             humidity: data.humidity,
 
-            light: data.light
+            light: data.light,
+
+            rainRaw: data.rainRaw,
+
+            rainStatus: data.rainStatus
 
         });
 
@@ -480,7 +516,7 @@ client.on("message", function (topic, message) {
 
 
 /* =========================================
-   DEVICE ONLINE/OFFLINE DETECTION
+   13. DEVICE ONLINE/OFFLINE DETECTION
 ========================================= */
 
 setInterval(function () {
@@ -510,7 +546,7 @@ setInterval(function () {
 
 
 /* =========================================
-   MQTT CONNECTION EVENTS
+   14. MQTT CONNECTION EVENTS
 ========================================= */
 
 client.on("offline", function () {

@@ -6,22 +6,28 @@
 #include <OneWire.h>
 #include <DallasTemperature.h>
 
-// ================= WIFI =================
+// ==========================================
+// 1. WIFI CONFIGURATION
+// ==========================================
 
-const char* WIFI_SSID = "Arrow";
-const char* WIFI_PASSWORD = "577899644";
+const char* WIFI_SSID = "YOUR_WIFI_NAME";
+const char* WIFI_PASSWORD = "YOUR_WIFI_PASSWORD";
 
-// ================= MQTT =================
+// ==========================================
+// 2. MQTT CONFIGURATION
+// ==========================================
 
 const char* MQTT_SERVER = "broker.mqtty.com";
 const int MQTT_PORT = 8883;
 
-const char* MQTT_USERNAME = "mq-gnerltw7ig";
-const char* MQTT_PASSWORD = "Q4YV2R3NN3HNYBGLP4IYVFZSVS";
+const char* MQTT_USERNAME = "YOUR_MQTT_USERNAME";
+const char* MQTT_PASSWORD = "YOUR_MQTT_PASSWORD";
 
 const char* MQTT_TOPIC = "smartplant/live";
 
-// ================= SENSOR PINS =================
+// ==========================================
+// 3. SENSOR PINS
+// ==========================================
 
 #define SOIL_PIN 34
 
@@ -32,7 +38,25 @@ const char* MQTT_TOPIC = "smartplant/live";
 
 #define DS18B20_PIN 25
 
-// ================= SENSOR OBJECTS =================
+// Rain sensor plate
+#define RAIN_POWER_PIN 33
+#define RAIN_SENSOR_PIN 32
+
+// ==========================================
+// 4. RAIN SENSOR CALIBRATION
+// ==========================================
+
+#define RAIN_ON_THRESHOLD 500
+#define RAIN_OFF_THRESHOLD 200
+
+bool isRaining = false;
+
+int wetCount = 0;
+int dryCount = 0;
+
+// ==========================================
+// 5. SENSOR OBJECTS
+// ==========================================
 
 DHT dht(DHTPIN, DHTTYPE);
 
@@ -42,7 +66,9 @@ DallasTemperature soilTempSensor(&oneWire);
 WiFiClientSecure espClient;
 PubSubClient mqtt(espClient);
 
-// ================= SSL CERTIFICATE =================
+// ==========================================
+// 6. SSL ROOT CERTIFICATE
+// ==========================================
 
 const char* root_ca = R"EOF(-----BEGIN CERTIFICATE-----
 MIIFazCCA1OgAwIBAgIRAIIQz7DSQONZRGPgu2OCiwAwDQYJKoZIhvcNAQELBQAw
@@ -77,12 +103,17 @@ emyPxgcYxn/eR44/KJ4EBs+lVDR3veyJm+kXQ99b21/+jh5Xos1AnX5iItreGCc=
 -----END CERTIFICATE-----
 )EOF";
 
-// ================= TIMING =================
+// ==========================================
+// 7. TIMING
+// ==========================================
 
 unsigned long lastPublish = 0;
+
 const unsigned long publishInterval = 2000;
 
-// ================= WIFI CONNECTION =================
+// ==========================================
+// 8. WIFI CONNECTION
+// ==========================================
 
 void connectWiFi() {
 
@@ -101,7 +132,9 @@ void connectWiFi() {
   Serial.println(WiFi.localIP());
 }
 
-// ================= MQTT CONNECTION =================
+// ==========================================
+// 9. MQTT CONNECTION
+// ==========================================
 
 void reconnectMQTT() {
 
@@ -125,23 +158,99 @@ void reconnectMQTT() {
   }
 }
 
-// ================= SETUP =================
+// ==========================================
+// 10. READ RAIN SENSOR
+// ==========================================
+
+int readRainSensor() {
+
+  // Temporarily power the rain plate
+  digitalWrite(RAIN_POWER_PIN, HIGH);
+
+  delay(100);
+
+  int total = 0;
+
+  // Take 100 readings
+  for (int i = 0; i < 100; i++) {
+
+    total += analogRead(RAIN_SENSOR_PIN);
+
+    delay(5);
+  }
+
+  int rainValue = total / 100;
+
+  // Turn off rain plate power
+  digitalWrite(RAIN_POWER_PIN, LOW);
+
+  // Rain detection with hysteresis
+  if (!isRaining) {
+
+    if (rainValue >= RAIN_ON_THRESHOLD) {
+      wetCount++;
+    } else {
+      wetCount = 0;
+    }
+
+    if (wetCount >= 3) {
+
+      isRaining = true;
+
+      wetCount = 0;
+      dryCount = 0;
+    }
+
+  } else {
+
+    if (rainValue <= RAIN_OFF_THRESHOLD) {
+      dryCount++;
+    } else {
+      dryCount = 0;
+    }
+
+    if (dryCount >= 3) {
+
+      isRaining = false;
+
+      dryCount = 0;
+      wetCount = 0;
+    }
+  }
+
+  return rainValue;
+}
+
+// ==========================================
+// 11. SETUP
+// ==========================================
 
 void setup() {
 
   Serial.begin(115200);
 
-  // Initialize sensors
+  // Initialize DHT22
   dht.begin();
 
+  // Initialize DS18B20
   soilTempSensor.begin();
 
+  // Initialize LDR
   pinMode(LDR_PIN, INPUT);
 
-  // WiFi
+  // Initialize rain sensor
+  pinMode(RAIN_POWER_PIN, OUTPUT);
+  digitalWrite(RAIN_POWER_PIN, LOW);
+
+  pinMode(RAIN_SENSOR_PIN, INPUT);
+
+  analogReadResolution(12);
+  analogSetPinAttenuation(RAIN_SENSOR_PIN, ADC_11db);
+
+  // Connect WiFi
   connectWiFi();
 
-  // SSL
+  // SSL certificate
   espClient.setCACert(root_ca);
 
   // MQTT
@@ -149,10 +258,12 @@ void setup() {
   mqtt.setBufferSize(512);
 
   Serial.println("\nPlantSense system initialized!");
-  Serial.println("All sensors ready.");
+  Serial.println("All six sensors ready.");
 }
 
-// ================= MAIN LOOP =================
+// ==========================================
+// 12. MAIN LOOP
+// ==========================================
 
 void loop() {
 
@@ -173,9 +284,9 @@ void loop() {
 
     lastPublish = millis();
 
-    // --------------------------------
-    // 1. SOIL MOISTURE SENSOR
-    // --------------------------------
+    // --------------------------------------
+    // 1. SOIL MOISTURE
+    // --------------------------------------
 
     int soilRaw = analogRead(SOIL_PIN);
 
@@ -184,13 +295,11 @@ void loop() {
 
     moisture = constrain(moisture, 0, 100);
 
-
-    // --------------------------------
-    // 2. DHT22 AIR TEMPERATURE
-    // --------------------------------
+    // --------------------------------------
+    // 2. DHT22
+    // --------------------------------------
 
     float temperature = dht.readTemperature();
-
     float humidity = dht.readHumidity();
 
     char airTempText[16];
@@ -210,19 +319,17 @@ void loop() {
       snprintf(humidityText, sizeof(humidityText), "%.1f", humidity);
     }
 
-
-    // --------------------------------
+    // --------------------------------------
     // 3. LDR LIGHT SENSOR
-    // --------------------------------
+    // --------------------------------------
 
     int ldrValue = digitalRead(LDR_PIN);
 
     String light = (ldrValue == LOW) ? "Bright" : "Dark";
 
-
-    // --------------------------------
+    // --------------------------------------
     // 4. DS18B20 SOIL TEMPERATURE
-    // --------------------------------
+    // --------------------------------------
 
     soilTempSensor.requestTemperatures();
 
@@ -247,12 +354,21 @@ void loop() {
       );
     }
 
+    // --------------------------------------
+    // 5. RAIN SENSOR
+    // --------------------------------------
 
-    // --------------------------------
-    // 5. CREATE JSON PAYLOAD
-    // --------------------------------
+    int rainRaw = readRainSensor();
 
-    char payload[256];
+    const char* rainStatus = isRaining
+      ? "RAINING"
+      : "NOT RAINING";
+
+    // --------------------------------------
+    // 6. CREATE JSON PAYLOAD
+    // --------------------------------------
+
+    char payload[512];
 
     snprintf(
       payload,
@@ -262,21 +378,24 @@ void loop() {
       "\"temperature\":%s,"
       "\"humidity\":%s,"
       "\"light\":\"%s\","
-      "\"soilTemperature\":%s}",
+      "\"soilTemperature\":%s,"
+      "\"rainRaw\":%d,"
+      "\"rainStatus\":\"%s\"}",
 
       moisture,
       airTempText,
       humidityText,
       light.c_str(),
-      soilTempText
+      soilTempText,
+      rainRaw,
+      rainStatus
     );
 
+    // --------------------------------------
+    // 7. SERIAL MONITOR
+    // --------------------------------------
 
-    // --------------------------------
-    // 6. SERIAL MONITOR
-    // --------------------------------
-
-    Serial.println("\n---------- PLANTSENSE ----------");
+    Serial.println("\n========== PLANTSENSE ==========");
 
     Serial.print("Soil Moisture: ");
     Serial.print(moisture);
@@ -297,15 +416,20 @@ void loop() {
     Serial.print(soilTempText);
     Serial.println(" C");
 
-    Serial.println("--------------------------------");
+    Serial.print("Rain Raw Value: ");
+    Serial.println(rainRaw);
+
+    Serial.print("Rain Status: ");
+    Serial.println(rainStatus);
+
+    Serial.println("================================");
 
     Serial.print("MQTT Payload: ");
     Serial.println(payload);
 
-
-    // --------------------------------
-    // 7. PUBLISH TO MQTT
-    // --------------------------------
+    // --------------------------------------
+    // 8. PUBLISH TO MQTT
+    // --------------------------------------
 
     if (mqtt.publish(MQTT_TOPIC, payload, false)) {
 

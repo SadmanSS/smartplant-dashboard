@@ -25,7 +25,7 @@
 
   <div class="app">
 
-    <!-- Sidebar -->
+    <!-- SIDEBAR -->
     <aside class="sidebar">
 
       <div class="brand">
@@ -67,17 +67,17 @@
         </div>
 
         <div class="sidebar-version">
-          PlantSense Dashboard v1.1
+          PlantSense Dashboard v1.2
         </div>
 
       </div>
     </aside>
 
 
-    <!-- Main Content -->
+    <!-- MAIN CONTENT -->
     <main class="main">
 
-      <!-- Header -->
+      <!-- HEADER -->
       <header class="topbar">
 
         <div class="page-heading">
@@ -101,7 +101,7 @@
       </header>
 
 
-      <!-- Plant Banner -->
+      <!-- PLANT BANNER -->
       <section class="plant-banner">
 
         <div class="plant-banner-content">
@@ -118,7 +118,7 @@
 
           <p>
             Monitor soil moisture, soil temperature, air temperature,
-            humidity and light conditions in real time.
+            humidity, light and rainfall in real time.
           </p>
 
           <a href="#sensors" class="banner-link">
@@ -136,7 +136,7 @@
       </section>
 
 
-      <!-- Sensor Overview -->
+      <!-- SENSOR OVERVIEW -->
       <section class="sensor-section" id="sensors">
 
         <div class="section-heading">
@@ -155,10 +155,10 @@
         </div>
 
 
-        <!-- Sensor Grid -->
+        <!-- SENSOR GRID -->
         <div class="sensor-grid">
 
-          <!-- Soil Moisture -->
+          <!-- SOIL MOISTURE -->
           <article class="sensor-card moisture-card">
 
             <div class="card-top">
@@ -196,7 +196,7 @@
           </article>
 
 
-          <!-- Air Temperature -->
+          <!-- AIR TEMPERATURE -->
           <article class="sensor-card">
 
             <div class="card-top">
@@ -219,7 +219,7 @@
           </article>
 
 
-          <!-- Soil Temperature NEW -->
+          <!-- SOIL TEMPERATURE -->
           <article class="sensor-card">
 
             <div class="card-top">
@@ -242,7 +242,7 @@
           </article>
 
 
-          <!-- Air Humidity -->
+          <!-- AIR HUMIDITY -->
           <article class="sensor-card">
 
             <div class="card-top">
@@ -265,7 +265,7 @@
           </article>
 
 
-          <!-- Light -->
+          <!-- LIGHT -->
           <article class="sensor-card">
 
             <div class="card-top">
@@ -286,12 +286,34 @@
 
           </article>
 
+
+          <!-- RAIN DETECTION -->
+          <article class="sensor-card">
+
+            <div class="card-top">
+              <div class="sensor-icon humidity-icon">🌧️</div>
+              <span class="card-tag">WEATHER</span>
+            </div>
+
+            <h3>Rain Detection</h3>
+
+            <div class="value-display light-display">
+              <span id="rainValue">--</span>
+            </div>
+
+            <div class="card-bottom">
+              <span>Rain plate reading</span>
+              <strong id="rainStatus">No data</strong>
+            </div>
+
+          </article>
+
         </div>
 
       </section>
 
 
-      <!-- System Information -->
+      <!-- SYSTEM INFORMATION -->
       <section class="system-card">
 
         <div class="system-header">
@@ -309,7 +331,6 @@
 
         <div class="system-grid">
 
-          <!-- Device -->
           <div class="system-item">
             <div class="system-item-icon">⌁</div>
 
@@ -320,7 +341,6 @@
           </div>
 
 
-          <!-- Communication -->
           <div class="system-item">
             <div class="system-item-icon">↔</div>
 
@@ -331,7 +351,6 @@
           </div>
 
 
-          <!-- Data Status -->
           <div class="system-item">
             <div class="system-item-icon">◉</div>
 
@@ -342,7 +361,6 @@
           </div>
 
 
-          <!-- Last Update -->
           <div class="system-item">
             <div class="system-item-icon">◷</div>
 
@@ -357,7 +375,7 @@
       </section>
 
 
-      <!-- Footer -->
+      <!-- FOOTER -->
       <footer class="footer">
 
         <div class="footer-brand">
@@ -378,10 +396,10 @@
   </div>
 
 
-  <!-- MQTT Library -->
+  <!-- MQTT LIBRARY -->
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 
-  <!-- Dashboard JavaScript -->
+  <!-- DASHBOARD JAVASCRIPT -->
   <script src="script.js"></script>
 
 </body>
