@@ -33,8 +33,8 @@ const deviceMiniStatus = document.getElementById("deviceMiniStatus");
 
 const MQTT_BROKER = "wss://broker.mqtty.com:8884/mqtt";
 
-const MQTT_USERNAME = "mq-ehllypylep";
-const MQTT_PASSWORD = "U5LBHZ2V5PVKQ5NP7R43IEP7GM";
+const MQTT_USERNAME = "mq-6e7ls2gsp3";
+const MQTT_PASSWORD = "I6CG23GUZKAUD3DNNWYKXE5UU7";
 
 const MQTT_TOPIC = "smartplant/live";
 
