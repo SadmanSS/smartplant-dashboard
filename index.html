@@ -4,210 +4,376 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Smart Plant Monitor</title>
+
+  <meta name="theme-color" content="#f5f8f3">
+  <meta name="description" content="PlantSense - Real-time smart plant monitoring dashboard">
+
+  <title>PlantSense | Smart Plant Monitor</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
   <div class="app">
 
     <!-- Sidebar -->
     <aside class="sidebar">
+
       <div class="brand">
         <div class="brand-icon">🌱</div>
-        <div>
+
+        <div class="brand-info">
           <h2>PlantSense</h2>
           <span>SMART MONITORING</span>
         </div>
       </div>
 
-      <nav>
+      <div class="sidebar-section-label">MENU</div>
+
+      <nav aria-label="Main navigation">
+
         <a class="nav-item active" href="#">
-          <span>▦</span> Dashboard
+          <span class="nav-icon">▦</span>
+          <span>Dashboard</span>
         </a>
+
         <a class="nav-item" href="#sensors">
-          <span>◉</span> Sensors
+          <span class="nav-icon">◉</span>
+          <span>Sensors</span>
         </a>
+
       </nav>
 
       <div class="sidebar-bottom">
+
+        <div class="sidebar-device-label">CONNECTED DEVICE</div>
+
         <div class="device-mini">
-          <span class="status-dot"></span>
-          <div>
+          <div class="device-avatar">⌁</div>
+
+          <div class="device-details">
             <strong>ESP32 Device</strong>
-            <small>Demo mode</small>
+            <small id="deviceMiniStatus">Device off</small>
           </div>
+
+          <span class="status-dot"></span>
         </div>
+
+        <div class="sidebar-version">
+          PlantSense Dashboard v1.0
+        </div>
+
       </div>
+
     </aside>
 
-    <!-- Main content -->
+
+    <!-- Main Content -->
     <main class="main">
 
+      <!-- Header -->
       <header class="topbar">
-        <div>
+
+        <div class="page-heading">
+          <div class="breadcrumb">PLANTS / OVERVIEW</div>
+
           <h1>Plant Dashboard</h1>
+
           <p>Monitor your plant's environment in real time.</p>
         </div>
 
-        <div class="connection-badge" id="connectionBadge">
+        <div
+          class="connection-badge disconnected"
+          id="connectionBadge"
+          role="status"
+          aria-live="polite"
+        >
           <span class="status-dot"></span>
-          <span id="connectionText">Demo Mode</span>
+          <span id="connectionText">Device off</span>
         </div>
+
       </header>
 
-      <!-- Plant banner -->
+
+      <!-- Plant Banner -->
       <section class="plant-banner">
-        <div class="plant-banner-text">
-          <span class="eyebrow">YOUR SMART GARDEN</span>
-          <h2>Keep your plant<br>happy & healthy.</h2>
-          <p>Everything your plant needs, at a glance.</p>
-        </div>
-        <div class="plant-illustration">🪴</div>
-      </section>
 
-      <!-- Overview -->
-      <section class="section-heading" id="sensors">
-        <div>
-          <h2>Sensor Overview</h2>
-          <p>Current environmental conditions</p>
-        </div>
-        <span class="live-label">
-          <span class="live-dot"></span> LIVE DATA
-        </span>
-      </section>
+        <div class="plant-banner-content">
 
-      <!-- Cards -->
-      <section class="sensor-grid">
+          <span class="eyebrow">
+            <span class="banner-indicator"></span>
+            YOUR SMART GARDEN
+          </span>
 
-        <!-- Moisture -->
-        <div class="sensor-card moisture-card">
-          <div class="card-top">
-            <div class="sensor-icon soil-icon">💧</div>
-            <span class="card-tag">SOIL</span>
-          </div>
+          <h2>
+            A healthier plant<br>
+            starts with better care.
+          </h2>
 
-          <h3>Soil Moisture</h3>
+          <p>
+            Keep track of soil moisture, temperature, humidity and light.
+          </p>
 
-          <div class="moisture-display">
-            <span id="moistureValue">45</span>
-            <span class="unit">%</span>
-          </div>
+          <a href="#sensors" class="banner-link">
+            Explore sensors <span>→</span>
+          </a>
 
-          <div class="progress-track">
-            <div class="progress-fill" id="moistureBar"></div>
-          </div>
-
-          <div class="card-bottom">
-            <span>Moisture level</span>
-            <strong id="moistureStatus">Moderate</strong>
-          </div>
         </div>
 
-        <!-- Temperature -->
-        <div class="sensor-card">
-          <div class="card-top">
-            <div class="sensor-icon temp-icon">🌡️</div>
-            <span class="card-tag">ENVIRONMENT</span>
-          </div>
-
-          <h3>Temperature</h3>
-
-          <div class="value-display">
-            <span id="temperatureValue">29.4</span>
-            <span class="unit">°C</span>
-          </div>
-
-          <div class="card-bottom">
-            <span>Air temperature</span>
-            <strong id="temperatureStatus">Normal</strong>
-          </div>
-        </div>
-
-        <!-- Humidity -->
-        <div class="sensor-card">
-          <div class="card-top">
-            <div class="sensor-icon humidity-icon">☁️</div>
-            <span class="card-tag">ENVIRONMENT</span>
-          </div>
-
-          <h3>Air Humidity</h3>
-
-          <div class="value-display">
-            <span id="humidityValue">72</span>
-            <span class="unit">%</span>
-          </div>
-
-          <div class="card-bottom">
-            <span>Relative humidity</span>
-            <strong id="humidityStatus">Comfortable</strong>
-          </div>
-        </div>
-
-        <!-- Light -->
-        <div class="sensor-card">
-          <div class="card-top">
-            <div class="sensor-icon light-icon">☀️</div>
-            <span class="card-tag">LIGHT</span>
-          </div>
-
-          <h3>Light Status</h3>
-
-          <div class="value-display light-display">
-            <span id="lightValue">Bright</span>
-          </div>
-
-          <div class="card-bottom">
-            <span>Ambient light</span>
-            <strong id="lightStatus">Detected</strong>
-          </div>
+        <div class="plant-decoration" aria-hidden="true">
+          <div class="decoration-circle circle-one"></div>
+          <div class="decoration-circle circle-two"></div>
+          <div class="plant-illustration">🪴</div>
         </div>
 
       </section>
 
-      <!-- System info -->
-      <section class="system-card">
-        <div class="system-header">
+
+      <!-- Sensor Overview -->
+      <section class="sensor-section" id="sensors">
+
+        <div class="section-heading">
+
           <div>
-            <h2>System Information</h2>
-            <p>Device connectivity status</p>
+            <span class="section-overline">MONITORING</span>
+            <h2>Sensor Overview</h2>
+            <p>Current environmental conditions</p>
           </div>
-          <div class="system-icon">⚙️</div>
+
+          <span class="live-label">
+            <span class="live-dot"></span>
+            LIVE MONITORING
+          </span>
+
         </div>
+
+
+        <!-- Sensor Cards -->
+        <div class="sensor-grid">
+
+          <!-- Soil Moisture -->
+          <article class="sensor-card moisture-card">
+
+            <div class="card-top">
+
+              <div class="sensor-icon soil-icon">💧</div>
+
+              <span class="card-tag">SOIL</span>
+
+            </div>
+
+            <h3>Soil Moisture</h3>
+
+            <div class="value-display moisture-display">
+              <span id="moistureValue">--</span>
+              <span class="unit">%</span>
+            </div>
+
+            <div
+              class="progress-track"
+              role="progressbar"
+              aria-label="Soil moisture"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+            >
+              <div
+                class="progress-fill"
+                id="moistureBar"
+                style="width: 0%"
+              ></div>
+            </div>
+
+            <div class="card-bottom">
+              <span>Moisture level</span>
+              <strong id="moistureStatus">No data</strong>
+            </div>
+
+          </article>
+
+
+          <!-- Temperature -->
+          <article class="sensor-card">
+
+            <div class="card-top">
+
+              <div class="sensor-icon temp-icon">🌡️</div>
+
+              <span class="card-tag">ENVIRONMENT</span>
+
+            </div>
+
+            <h3>Temperature</h3>
+
+            <div class="value-display">
+              <span id="temperatureValue">--</span>
+              <span class="unit">°C</span>
+            </div>
+
+            <div class="card-bottom">
+              <span>Air temperature</span>
+              <strong id="temperatureStatus">No data</strong>
+            </div>
+
+          </article>
+
+
+          <!-- Humidity -->
+          <article class="sensor-card">
+
+            <div class="card-top">
+
+              <div class="sensor-icon humidity-icon">☁️</div>
+
+              <span class="card-tag">ENVIRONMENT</span>
+
+            </div>
+
+            <h3>Air Humidity</h3>
+
+            <div class="value-display">
+              <span id="humidityValue">--</span>
+              <span class="unit">%</span>
+            </div>
+
+            <div class="card-bottom">
+              <span>Relative humidity</span>
+              <strong id="humidityStatus">No data</strong>
+            </div>
+
+          </article>
+
+
+          <!-- Light -->
+          <article class="sensor-card">
+
+            <div class="card-top">
+
+              <div class="sensor-icon light-icon">☀️</div>
+
+              <span class="card-tag">LIGHT</span>
+
+            </div>
+
+            <h3>Light Status</h3>
+
+            <div class="value-display light-display">
+              <span id="lightValue">--</span>
+            </div>
+
+            <div class="card-bottom">
+              <span>Ambient light</span>
+              <strong id="lightStatus">No data</strong>
+            </div>
+
+          </article>
+
+        </div>
+
+      </section>
+
+
+      <!-- System Information -->
+      <section class="system-card">
+
+        <div class="system-header">
+
+          <div>
+            <span class="section-overline">DEVICE DETAILS</span>
+            <h2>System Information</h2>
+            <p>Monitor your device connectivity</p>
+          </div>
+
+          <div class="system-icon">⚙️</div>
+
+        </div>
+
 
         <div class="system-grid">
-          <div class="system-item">
-            <span class="system-label">Device</span>
-            <strong>ESP32 DevKit</strong>
-          </div>
 
           <div class="system-item">
-            <span class="system-label">Communication</span>
-            <strong id="communicationValue">Demo</strong>
+
+            <div class="system-item-icon">⌁</div>
+
+            <div>
+              <span class="system-label">Device</span>
+              <strong>ESP32 DevKit</strong>
+            </div>
+
           </div>
 
-          <div class="system-item">
-            <span class="system-label">Data status</span>
-            <strong class="online-text" id="dataStatus">Displaying sample data</strong>
-          </div>
 
           <div class="system-item">
-            <span class="system-label">Last update</span>
-            <strong id="lastUpdate">--</strong>
+
+            <div class="system-item-icon">↔</div>
+
+            <div>
+              <span class="system-label">Communication</span>
+              <strong id="communicationValue">Offline</strong>
+            </div>
+
           </div>
+
+
+          <div class="system-item">
+
+            <div class="system-item-icon">◉</div>
+
+            <div>
+              <span class="system-label">Data status</span>
+              <strong class="online-text" id="dataStatus">No sensor data</strong>
+            </div>
+
+          </div>
+
+
+          <div class="system-item">
+
+            <div class="system-item-icon">◷</div>
+
+            <div>
+              <span class="system-label">Last update</span>
+              <strong id="lastUpdate">--</strong>
+            </div>
+
+          </div>
+
         </div>
+
       </section>
 
-      <footer>
-        PlantSense Smart Monitoring System <span>•</span> ESP32 IoT Project
+
+      <!-- Footer -->
+      <footer class="footer">
+
+        <div class="footer-brand">
+          <span>🌱</span>
+          <strong>PlantSense</strong>
+        </div>
+
+        <p>
+          Smart Plant Monitoring System
+          <span>•</span>
+          Powered by ESP32 & IoT
+        </p>
+
       </footer>
 
     </main>
+
   </div>
 
-    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
-  
-    <script src="script.js"></script>
+
+  <!-- MQTT Library -->
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+
+  <!-- Dashboard JavaScript -->
+  <script src="script.js"></script>
 
 </body>
 </html>
