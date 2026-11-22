@@ -1,0 +1,213 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Plant Monitor</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="app">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">🌱</div>
+        <div>
+          <h2>PlantSense</h2>
+          <span>SMART MONITORING</span>
+        </div>
+      </div>
+
+      <nav>
+        <a class="nav-item active" href="#">
+          <span>▦</span> Dashboard
+        </a>
+        <a class="nav-item" href="#sensors">
+          <span>◉</span> Sensors
+        </a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="device-mini">
+          <span class="status-dot"></span>
+          <div>
+            <strong>ESP32 Device</strong>
+            <small>Demo mode</small>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="main">
+
+      <header class="topbar">
+        <div>
+          <h1>Plant Dashboard</h1>
+          <p>Monitor your plant's environment in real time.</p>
+        </div>
+
+        <div class="connection-badge" id="connectionBadge">
+          <span class="status-dot"></span>
+          <span id="connectionText">Demo Mode</span>
+        </div>
+      </header>
+
+      <!-- Plant banner -->
+      <section class="plant-banner">
+        <div class="plant-banner-text">
+          <span class="eyebrow">YOUR SMART GARDEN</span>
+          <h2>Keep your plant<br>happy & healthy.</h2>
+          <p>Everything your plant needs, at a glance.</p>
+        </div>
+        <div class="plant-illustration">🪴</div>
+      </section>
+
+      <!-- Overview -->
+      <section class="section-heading" id="sensors">
+        <div>
+          <h2>Sensor Overview</h2>
+          <p>Current environmental conditions</p>
+        </div>
+        <span class="live-label">
+          <span class="live-dot"></span> LIVE DATA
+        </span>
+      </section>
+
+      <!-- Cards -->
+      <section class="sensor-grid">
+
+        <!-- Moisture -->
+        <div class="sensor-card moisture-card">
+          <div class="card-top">
+            <div class="sensor-icon soil-icon">💧</div>
+            <span class="card-tag">SOIL</span>
+          </div>
+
+          <h3>Soil Moisture</h3>
+
+          <div class="moisture-display">
+            <span id="moistureValue">45</span>
+            <span class="unit">%</span>
+          </div>
+
+          <div class="progress-track">
+            <div class="progress-fill" id="moistureBar"></div>
+          </div>
+
+          <div class="card-bottom">
+            <span>Moisture level</span>
+            <strong id="moistureStatus">Moderate</strong>
+          </div>
+        </div>
+
+        <!-- Temperature -->
+        <div class="sensor-card">
+          <div class="card-top">
+            <div class="sensor-icon temp-icon">🌡️</div>
+            <span class="card-tag">ENVIRONMENT</span>
+          </div>
+
+          <h3>Temperature</h3>
+
+          <div class="value-display">
+            <span id="temperatureValue">29.4</span>
+            <span class="unit">°C</span>
+          </div>
+
+          <div class="card-bottom">
+            <span>Air temperature</span>
+            <strong id="temperatureStatus">Normal</strong>
+          </div>
+        </div>
+
+        <!-- Humidity -->
+        <div class="sensor-card">
+          <div class="card-top">
+            <div class="sensor-icon humidity-icon">☁️</div>
+            <span class="card-tag">ENVIRONMENT</span>
+          </div>
+
+          <h3>Air Humidity</h3>
+
+          <div class="value-display">
+            <span id="humidityValue">72</span>
+            <span class="unit">%</span>
+          </div>
+
+          <div class="card-bottom">
+            <span>Relative humidity</span>
+            <strong id="humidityStatus">Comfortable</strong>
+          </div>
+        </div>
+
+        <!-- Light -->
+        <div class="sensor-card">
+          <div class="card-top">
+            <div class="sensor-icon light-icon">☀️</div>
+            <span class="card-tag">LIGHT</span>
+          </div>
+
+          <h3>Light Status</h3>
+
+          <div class="value-display light-display">
+            <span id="lightValue">Bright</span>
+          </div>
+
+          <div class="card-bottom">
+            <span>Ambient light</span>
+            <strong id="lightStatus">Detected</strong>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- System info -->
+      <section class="system-card">
+        <div class="system-header">
+          <div>
+            <h2>System Information</h2>
+            <p>Device connectivity status</p>
+          </div>
+          <div class="system-icon">⚙️</div>
+        </div>
+
+        <div class="system-grid">
+          <div class="system-item">
+            <span class="system-label">Device</span>
+            <strong>ESP32 DevKit</strong>
+          </div>
+
+          <div class="system-item">
+            <span class="system-label">Communication</span>
+            <strong id="communicationValue">Demo</strong>
+          </div>
+
+          <div class="system-item">
+            <span class="system-label">Data status</span>
+            <strong class="online-text" id="dataStatus">Displaying sample data</strong>
+          </div>
+
+          <div class="system-item">
+            <span class="system-label">Last update</span>
+            <strong id="lastUpdate">--</strong>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        PlantSense Smart Monitoring System <span>•</span> ESP32 IoT Project
+      </footer>
+
+    </main>
+  </div>
+
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  
+    <script src="script.js"></script>
+
+</body>
+</html>
