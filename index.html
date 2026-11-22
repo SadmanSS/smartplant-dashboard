@@ -12,7 +12,11 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  >
 
   <link rel="stylesheet" href="style.css">
 </head>
@@ -36,7 +40,6 @@
       <div class="sidebar-section-label">MENU</div>
 
       <nav aria-label="Main navigation">
-
         <a class="nav-item active" href="#">
           <span class="nav-icon">▦</span>
           <span>Dashboard</span>
@@ -46,7 +49,6 @@
           <span class="nav-icon">◉</span>
           <span>Sensors</span>
         </a>
-
       </nav>
 
       <div class="sidebar-bottom">
@@ -65,11 +67,10 @@
         </div>
 
         <div class="sidebar-version">
-          PlantSense Dashboard v1.0
+          PlantSense Dashboard v1.1
         </div>
 
       </div>
-
     </aside>
 
 
@@ -116,7 +117,8 @@
           </h2>
 
           <p>
-            Keep track of soil moisture, temperature, humidity and light.
+            Monitor soil moisture, soil temperature, air temperature,
+            humidity and light conditions in real time.
           </p>
 
           <a href="#sensors" class="banner-link">
@@ -153,18 +155,15 @@
         </div>
 
 
-        <!-- Sensor Cards -->
+        <!-- Sensor Grid -->
         <div class="sensor-grid">
 
           <!-- Soil Moisture -->
           <article class="sensor-card moisture-card">
 
             <div class="card-top">
-
               <div class="sensor-icon soil-icon">💧</div>
-
               <span class="card-tag">SOIL</span>
-
             </div>
 
             <h3>Soil Moisture</h3>
@@ -197,18 +196,15 @@
           </article>
 
 
-          <!-- Temperature -->
+          <!-- Air Temperature -->
           <article class="sensor-card">
 
             <div class="card-top">
-
               <div class="sensor-icon temp-icon">🌡️</div>
-
               <span class="card-tag">ENVIRONMENT</span>
-
             </div>
 
-            <h3>Temperature</h3>
+            <h3>Air Temperature</h3>
 
             <div class="value-display">
               <span id="temperatureValue">--</span>
@@ -223,15 +219,35 @@
           </article>
 
 
-          <!-- Humidity -->
+          <!-- Soil Temperature NEW -->
           <article class="sensor-card">
 
             <div class="card-top">
+              <div class="sensor-icon temp-icon">🌱</div>
+              <span class="card-tag">SOIL</span>
+            </div>
 
+            <h3>Soil Temperature</h3>
+
+            <div class="value-display">
+              <span id="soilTemperatureValue">--</span>
+              <span class="unit">°C</span>
+            </div>
+
+            <div class="card-bottom">
+              <span>Root zone temperature</span>
+              <strong id="soilTemperatureStatus">No data</strong>
+            </div>
+
+          </article>
+
+
+          <!-- Air Humidity -->
+          <article class="sensor-card">
+
+            <div class="card-top">
               <div class="sensor-icon humidity-icon">☁️</div>
-
               <span class="card-tag">ENVIRONMENT</span>
-
             </div>
 
             <h3>Air Humidity</h3>
@@ -253,11 +269,8 @@
           <article class="sensor-card">
 
             <div class="card-top">
-
               <div class="sensor-icon light-icon">☀️</div>
-
               <span class="card-tag">LIGHT</span>
-
             </div>
 
             <h3>Light Status</h3>
@@ -296,51 +309,47 @@
 
         <div class="system-grid">
 
+          <!-- Device -->
           <div class="system-item">
-
             <div class="system-item-icon">⌁</div>
 
             <div>
               <span class="system-label">Device</span>
               <strong>ESP32 DevKit</strong>
             </div>
-
           </div>
 
 
+          <!-- Communication -->
           <div class="system-item">
-
             <div class="system-item-icon">↔</div>
 
             <div>
               <span class="system-label">Communication</span>
               <strong id="communicationValue">Offline</strong>
             </div>
-
           </div>
 
 
+          <!-- Data Status -->
           <div class="system-item">
-
             <div class="system-item-icon">◉</div>
 
             <div>
               <span class="system-label">Data status</span>
               <strong class="online-text" id="dataStatus">No sensor data</strong>
             </div>
-
           </div>
 
 
+          <!-- Last Update -->
           <div class="system-item">
-
             <div class="system-item-icon">◷</div>
 
             <div>
               <span class="system-label">Last update</span>
               <strong id="lastUpdate">--</strong>
             </div>
-
           </div>
 
         </div>
