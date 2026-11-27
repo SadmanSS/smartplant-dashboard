@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <meta name="theme-color" content="#f5f8f3">
-  <meta name="description" content="PlantSense - Real-time smart plant monitoring dashboard">
+  <meta name="description" content="PlantSense - Real-time smart plant monitoring and automated irrigation dashboard">
 
   <title>PlantSense | Smart Plant Monitor</title>
 
@@ -49,6 +48,11 @@
           <span class="nav-icon">◉</span>
           <span>Sensors</span>
         </a>
+
+        <a class="nav-item" href="#pumpCard">
+          <span class="nav-icon">🚰</span>
+          <span>Irrigation</span>
+        </a>
       </nav>
 
       <div class="sidebar-bottom">
@@ -67,7 +71,7 @@
         </div>
 
         <div class="sidebar-version">
-          PlantSense Dashboard v1.2
+          PlantSense Dashboard v1.3
         </div>
 
       </div>
@@ -85,7 +89,7 @@
 
           <h1>Plant Dashboard</h1>
 
-          <p>Monitor your plant's environment in real time.</p>
+          <p>Monitor your plant's environment and control irrigation in real time.</p>
         </div>
 
         <div
@@ -118,7 +122,7 @@
 
           <p>
             Monitor soil moisture, soil temperature, air temperature,
-            humidity, light and rainfall in real time.
+            humidity, light, rainfall, and automated watering in real time.
           </p>
 
           <a href="#sensors" class="banner-link">
@@ -144,7 +148,7 @@
           <div>
             <span class="section-overline">MONITORING</span>
             <h2>Sensor Overview</h2>
-            <p>Current environmental conditions</p>
+            <p>Current environmental conditions &amp; irrigation</p>
           </div>
 
           <span class="live-label">
@@ -191,6 +195,65 @@
             <div class="card-bottom">
               <span>Moisture level</span>
               <strong id="moistureStatus">No data</strong>
+            </div>
+
+          </article>
+
+
+          <!-- WATER PUMP CONTROL -->
+          <article class="sensor-card pump-card" id="pumpCard">
+
+            <div class="card-top">
+              <div class="sensor-icon soil-icon">🚰</div>
+              <span class="card-tag">IRRIGATION</span>
+            </div>
+
+            <h3>Water Pump</h3>
+
+            <div class="value-display light-display">
+              <span id="pumpValue">--</span>
+            </div>
+
+            <div
+              class="pump-controls"
+              role="group"
+              aria-label="Water pump controls"
+              style="display: flex; gap: 8px; margin: 12px 0;"
+            >
+              <button
+                type="button"
+                class="pump-btn"
+                id="pumpOnBtn"
+                data-pump-cmd="ON"
+                style="flex: 1; padding: 6px 10px; border-radius: 8px; border: 1px solid #d0dcd0; background: #ffffff; font-weight: 600; cursor: pointer;"
+              >
+                ON
+              </button>
+
+              <button
+                type="button"
+                class="pump-btn"
+                id="pumpOffBtn"
+                data-pump-cmd="OFF"
+                style="flex: 1; padding: 6px 10px; border-radius: 8px; border: 1px solid #d0dcd0; background: #ffffff; font-weight: 600; cursor: pointer;"
+              >
+                OFF
+              </button>
+
+              <button
+                type="button"
+                class="pump-btn active"
+                id="pumpAutoBtn"
+                data-pump-cmd="AUTO"
+                style="flex: 1; padding: 6px 10px; border-radius: 8px; border: 1px solid #2e7d32; background: #e8f5e9; color: #1b5e20; font-weight: 600; cursor: pointer;"
+              >
+                AUTO
+              </button>
+            </div>
+
+            <div class="card-bottom">
+              <span>Control mode</span>
+              <strong id="pumpModeStatus">Auto (30%–60%)</strong>
             </div>
 
           </article>
@@ -386,7 +449,7 @@
         <p>
           Smart Plant Monitoring System
           <span>•</span>
-          Powered by ESP32 & IoT
+          Powered by ESP32 &amp; IoT
         </p>
 
       </footer>
