@@ -1,443 +1,291 @@
-
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
 #include <PubSubClient.h>
-#include "DHT.h"
+#include <ArduinoJson.h>
+#include <DHT.h>
 #include <OneWire.h>
 #include <DallasTemperature.h>
 
-// ==========================================
-// 1. WIFI CONFIGURATION
-// ==========================================
-
-const char* WIFI_SSID = "Arrow";
+// --- 1. Wi-Fi Configuration ---
+const char* WIFI_SSID     = "Arrow";
 const char* WIFI_PASSWORD = "577899644";
 
-// ==========================================
-// 2. MQTT CONFIGURATION
-// ==========================================
+// --- 2. MQTT Broker & SmartPlant ESP32 Credential ---
+const char* MQTT_BROKER   = "broker.mqtty.com";
+const int   MQTT_PORT     = 8883;
+const char* ESP_MQTT_USER = "mq-gnerltw7ig";
+const char* ESP_MQTT_PASS = "Q4YV2R3NN3HNYBGLP4IYVFZSVS";
 
-const char* MQTT_SERVER = "broker.mqtty.com";
-const int MQTT_PORT = 8883;
+// --- 3. MQTT Topics ---
+const char* TOPIC_TELEMETRY = "smartplant/telemetry";
+const char* TOPIC_STATUS    = "smartplant/status";
+const char* TOPIC_PUMP_CMD  = "smartplant/pump/cmd";
 
-const char* MQTT_USERNAME = "mq-gnerltw7ig";
-const char* MQTT_PASSWORD = "Q4YV2R3NN3HNYBGLP4IYVFZSVS";
-
-const char* MQTT_TOPIC = "smartplant/live";
-
-// ==========================================
-// 3. SENSOR PINS
-// ==========================================
-
-#define SOIL_PIN 34
-
-#define DHTPIN 27
-#define DHTTYPE DHT22
-
-#define LDR_PIN 26
-
-#define DS18B20_PIN 25
-
-// Rain sensor plate
+// --- 4. Verified Hardware Pinout ---
 #define RAIN_POWER_PIN 33
 #define RAIN_SENSOR_PIN 32
-
-// ==========================================
-// 4. RAIN SENSOR CALIBRATION
-// ==========================================
-
 #define RAIN_ON_THRESHOLD 500
 #define RAIN_OFF_THRESHOLD 200
 
-bool isRaining = false;
+#define SOIL_PIN 34
+int soilDryRaw = 1940;
+int soilWetRaw = 1050;
 
-int wetCount = 0;
-int dryCount = 0;
+#define DHT_PIN 27
+#define DHT_TYPE DHT22
 
-// ==========================================
-// 5. SENSOR OBJECTS
-// ==========================================
+#define DS18B20_PIN 25
+#define LDR_DO_PIN 26
 
-DHT dht(DHTPIN, DHTTYPE);
+#define PUMP_PIN 14
+#define LIGHT_PIN 13
 
+// --- 5. Hysteresis Watering Defaults & Safety Cutoff ---
+int soilStartThreshold = 30;
+int soilStopThreshold  = 50;
+const unsigned long MAX_PUMP_RUN_MS = 60000;
+
+DHT dht(DHT_PIN, DHT_TYPE);
 OneWire oneWire(DS18B20_PIN);
 DallasTemperature soilTempSensor(&oneWire);
 
 WiFiClientSecure espClient;
 PubSubClient mqtt(espClient);
 
-// ==========================================
-// 6. SSL ROOT CERTIFICATE
-// ==========================================
+bool isRaining = false;
+int wetCount = 0;
+int dryCount = 0;
 
-const char* root_ca = R"EOF(-----BEGIN CERTIFICATE-----
-MIIFazCCA1OgAwIBAgIRAIIQz7DSQONZRGPgu2OCiwAwDQYJKoZIhvcNAQELBQAw
-TzELMAkGA1UEBhMCVVMxKTAnBgNVBAoTIEludGVybmV0IFNlY3VyaXR5IFJlc2Vh
-cmNoIEdyb3VwMRUwEwYDVQQDEwxJU1JHIFJvb3QgWDEwHhcNMTUwNjA0MTEwNDM4
-WhcNMzUwNjA0MTEwNDM4WjBPMQswCQYDVQQGEwJVUzEpMCcGA1UEChMgSW50ZXJu
-ZXQgU2VjdXJpdHkgUmVzZWFyY2ggR3JvdXAxFTATBgNVBAMTDElTUkcgUm9vdCBY
-MTCCAiIwDQYJKoZIhvcNAQEBBQADggIPADCCAgoCggIBAK3oJHP0FDfzm54rVygc
-h77ct984kIxuPOZXoHj3dcKi/vVqbvYATyjb3miGbESTtrFj/RQSa78f0uoxmyF+
-0TM8ukj13Xnfs7j/EvEhmkvBioZxaUpmZmyPfjxwv60pIgbz5MDmgK7iS4+3mX6U
-A5/TR5d8mUgjU+g4rk8Kb4Mu0UlXjIB0ttov0DiNewNwIRt18jA8+o+u3dpjq+sW
-T8KOEUt+zwvo/7V3LvSye0rgTBIlDHCNAymg4VMk7BPZ7hm/ELNKjD+Jo2FR3qyH
-B5T0Y3HsLuJvW5iB4YlcNHlsdu87kGJ55tukmi8mxdAQ4Q7e2RCOFvu396j3x+UC
-B5iPNgiV5+I3lg02dZ77DnKxHZu8A/lJBdiB3QW0KtZB6awBdpUKD9jf1b0SHzUv
-KBds0pjBqAlkd25HN7rOrFleaJ1/ctaJxQZBKT5ZPt0m9STJEadao0xAH0ahmbWn
-OlFuhjuefXKnEgV4We0+UXgVCwOPjdAvBbI+e0ocS3MFEvzG6uBQE3xDk3SzynTn
-jh8BCNAw1FtxNrQHusEwMFxIt4I7mKZ9YIqioymCzLq9gwQbooMDQaHWBfEbwrbw
-qHyGO0aoSCqI3Haadr8faqU9GY/rOPNk3sgrDQoo//fb4hVC1CLQJ13hef4Y53CI
-rU7m2Ys6xt0nUW7/vGT1M0NPAgMBAAGjQjBAMA4GA1UdDwEB/wQEAwIBBjAPBgNV
-HRMBAf8EBTADAQH/MB0GA1UdDgQWBBR5tFnme7bl5AFzgAiIyBpY9umbbjANBgkq
-hkiG9w0BAQsFAAOCAgEAVR9YqbyyqFDQDLHYGmkgJykIrGF1XIpu+ILlaS/V9lZL
-ubhzEFnTIZd+50xx+7LSYK05qAvqFyFWhfFQDlnrzuBZ6brJFe+GnY+EgPbk6ZGQ
-3BebYhtF8GaV0nxvwuo77x/Py9auJ/GpsMiu/X1+mvoiBOv/2X/qkSsisRcOj/KK
-NFtY2PwByVS5uCbMiogziUwthDyC3+6WVwW6LLv3xLfHTjuCvjHIInNzktHCgKQ5
-ORAzI4JMPJ+GslWYHb4phowim57iaztXOoJwTdwJx4nLCgdNbOhdjsnvzqvHu7Ur
-TkXWStAmzOVyyghqpZXjFaH3pO3JLF+l+/+sKAIuvtd7u+Nxe5AW0wdeRlN8NwdC
-jNPElpzVmbUq4JUagEiuTDkHzsxHpFKVK7q4+63SM1N95R1NbdWhscdCb+ZAJzVc
-oyi3B43njTOQ5yOf+1CceWxG1bQVs5ZufpsMljq4Ui0/1lvh+wjChP4kqKOJ2qxq
-4RgqsahDYVvTH9w7jXbyLeiNdd8XM2w9U/t7y0Ff/9yi0GE44Za4rF2LN9d11TPA
-mRGunUHBcnWEvgJBQl9nJEiU0Zsnvgc/ubhPgXRR4Xq37Z0j4r7g1SgEEzwxA57d
-emyPxgcYxn/eR44/KJ4EBs+lVDR3veyJm+kXQ99b21/+jh5Xos1AnX5iItreGCc=
------END CERTIFICATE-----
-)EOF";
+bool autoMode = true;
+bool pumpActive = false;
+unsigned long pumpStartTime = 0;
+unsigned long lastTelemetryTime = 0;
+float cachedSoilTemp = 0.0;
 
-// ==========================================
-// 7. TIMING
-// ==========================================
+void publishStatus() {
+  if (!mqtt.connected()) return;
 
-unsigned long lastPublish = 0;
+  StaticJsonDocument<256> doc;
+  doc["pump"] = pumpActive ? "ON" : "OFF";
+  doc["light"] = pumpActive ? "ON" : "OFF";
+  doc["mode"] = autoMode ? "AUTO" : "MANUAL";
+  doc["startThreshold"] = soilStartThreshold;
+  doc["stopThreshold"] = soilStopThreshold;
 
-const unsigned long publishInterval = 2000;
+  char buffer[256];
+  serializeJson(doc, buffer);
+  mqtt.publish(TOPIC_STATUS, buffer, true);
+}
 
-// ==========================================
-// 8. WIFI CONNECTION
-// ==========================================
+void setPumpAndLight(bool state) {
+  if (pumpActive == state) return;
+  pumpActive = state;
 
-void connectWiFi() {
+  digitalWrite(PUMP_PIN, state ? HIGH : LOW);
+  digitalWrite(LIGHT_PIN, state ? HIGH : LOW);
 
-  Serial.print("Connecting to WiFi");
+  if (state) {
+    pumpStartTime = millis();
+  }
+
+  Serial.print("Actuator Update -> Pump & Light: ");
+  Serial.println(state ? "ON" : "OFF");
+  publishStatus();
+}
+
+void mqttCallback(char* topic, byte* payload, unsigned int length) {
+  String msg;
+  for (unsigned int i = 0; i < length; i++) {
+    msg += (char)payload[i];
+  }
+  msg.trim();
+
+  Serial.print("MQTT Received [");
+  Serial.print(topic);
+  Serial.print("]: ");
+  Serial.println(msg);
+
+  if (String(topic) == TOPIC_PUMP_CMD) {
+    if (msg == "ON") {
+      autoMode = false;
+      setPumpAndLight(true);
+      publishStatus();
+    } else if (msg == "OFF") {
+      autoMode = false;
+      setPumpAndLight(false);
+      publishStatus();
+    } else if (msg == "AUTO") {
+      autoMode = true;
+      publishStatus();
+    } else if (msg == "MANUAL") {
+      autoMode = false;
+      setPumpAndLight(false);
+      publishStatus();
+    } else if (msg.startsWith("{")) {
+      StaticJsonDocument<192> cmdDoc;
+      if (!deserializeJson(cmdDoc, msg)) {
+        if (cmdDoc.containsKey("start")) {
+          soilStartThreshold = constrain((int)cmdDoc["start"], 5, 85);
+        }
+        if (cmdDoc.containsKey("stop")) {
+          soilStopThreshold = constrain((int)cmdDoc["stop"], soilStartThreshold + 5, 95);
+        }
+        if (cmdDoc.containsKey("calDry")) {
+          soilDryRaw = constrain((int)cmdDoc["calDry"], 500, 4095);
+        }
+        if (cmdDoc.containsKey("calWet")) {
+          soilWetRaw = constrain((int)cmdDoc["calWet"], 100, soilDryRaw - 100);
+        }
+        // Automatically engage AUTO mode when new thresholds are applied
+        autoMode = true;
+        publishStatus();
+      }
+    }
+  }
+}
+
+void reconnectMQTT() {
+  while (!mqtt.connected()) {
+    Serial.print("Connecting to MQTT broker...");
+    String clientId = "ESP32_SmartPlant_" + String((uint32_t)ESP.getEfuseMac(), HEX);
+
+    if (mqtt.connect(clientId.c_str(), ESP_MQTT_USER, ESP_MQTT_PASS)) {
+      Serial.println("Connected!");
+      mqtt.subscribe(TOPIC_PUMP_CMD);
+      publishStatus();
+    } else {
+      Serial.print("Failed, rc=");
+      Serial.print(mqtt.state());
+      Serial.println(" -> retrying in 2s");
+      delay(2000);
+    }
+  }
+}
+
+int readRainSensor() {
+  digitalWrite(RAIN_POWER_PIN, HIGH);
+  delay(15);
+
+  long total = 0;
+  for (int i = 0; i < 16; i++) {
+    total += analogRead(RAIN_SENSOR_PIN);
+  }
+  int rainValue = total / 16;
+  digitalWrite(RAIN_POWER_PIN, LOW);
+
+  if (!isRaining) {
+    if (rainValue >= RAIN_ON_THRESHOLD) wetCount++;
+    else wetCount = 0;
+    if (wetCount >= 3) { isRaining = true; wetCount = 0; dryCount = 0; }
+  } else {
+    if (rainValue <= RAIN_OFF_THRESHOLD) dryCount++;
+    else dryCount = 0;
+    if (dryCount >= 3) { isRaining = false; dryCount = 0; wetCount = 0; }
+  }
+  return rainValue;
+}
+
+int readSoilRaw() {
+  long soilSum = 0;
+  for (int i = 0; i < 16; i++) {
+    soilSum += analogRead(SOIL_PIN);
+  }
+  return soilSum / 16;
+}
+
+void setup() {
+  Serial.begin(115200);
+
+  pinMode(PUMP_PIN, OUTPUT);
+  pinMode(LIGHT_PIN, OUTPUT);
+  digitalWrite(PUMP_PIN, LOW);
+  digitalWrite(LIGHT_PIN, LOW);
+
+  pinMode(RAIN_POWER_PIN, OUTPUT);
+  digitalWrite(RAIN_POWER_PIN, LOW);
+  pinMode(RAIN_SENSOR_PIN, INPUT);
+  pinMode(SOIL_PIN, INPUT);
+  pinMode(LDR_DO_PIN, INPUT);
+
+  analogReadResolution(12);
+  analogSetPinAttenuation(RAIN_SENSOR_PIN, ADC_11db);
+  analogSetPinAttenuation(SOIL_PIN, ADC_11db);
+
+  dht.begin();
+  soilTempSensor.begin();
+  soilTempSensor.setWaitForConversion(false); // Non-blocking temperature read
+  soilTempSensor.requestTemperatures();
 
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
-
+  Serial.print("Connecting Wi-Fi");
   while (WiFi.status() != WL_CONNECTED) {
     delay(500);
     Serial.print(".");
   }
+  Serial.println("\nWi-Fi Connected!");
 
-  Serial.println("\nWiFi connected!");
-
-  Serial.print("IP Address: ");
-  Serial.println(WiFi.localIP());
-}
-
-// ==========================================
-// 9. MQTT CONNECTION
-// ==========================================
-
-void reconnectMQTT() {
-
-  while (!mqtt.connected()) {
-
-    Serial.print("Connecting to MQTT...");
-
-    const char* clientId = "SmartPlant-ESP32-01";
-
-    if (mqtt.connect(clientId, MQTT_USERNAME, MQTT_PASSWORD)) {
-
-      Serial.println("Connected!");
-
-    } else {
-
-      Serial.print("Failed, state: ");
-      Serial.println(mqtt.state());
-
-      delay(3000);
-    }
-  }
-}
-
-// ==========================================
-// 10. READ RAIN SENSOR
-// ==========================================
-
-int readRainSensor() {
-
-  // Temporarily power the rain plate
-  digitalWrite(RAIN_POWER_PIN, HIGH);
-
-  delay(100);
-
-  int total = 0;
-
-  // Take 100 readings
-  for (int i = 0; i < 100; i++) {
-
-    total += analogRead(RAIN_SENSOR_PIN);
-
-    delay(5);
-  }
-
-  int rainValue = total / 100;
-
-  // Turn off rain plate power
-  digitalWrite(RAIN_POWER_PIN, LOW);
-
-  // Rain detection with hysteresis
-  if (!isRaining) {
-
-    if (rainValue >= RAIN_ON_THRESHOLD) {
-      wetCount++;
-    } else {
-      wetCount = 0;
-    }
-
-    if (wetCount >= 3) {
-
-      isRaining = true;
-
-      wetCount = 0;
-      dryCount = 0;
-    }
-
-  } else {
-
-    if (rainValue <= RAIN_OFF_THRESHOLD) {
-      dryCount++;
-    } else {
-      dryCount = 0;
-    }
-
-    if (dryCount >= 3) {
-
-      isRaining = false;
-
-      dryCount = 0;
-      wetCount = 0;
-    }
-  }
-
-  return rainValue;
-}
-
-// ==========================================
-// 11. SETUP
-// ==========================================
-
-void setup() {
-
-  Serial.begin(115200);
-
-  // Initialize DHT22
-  dht.begin();
-
-  // Initialize DS18B20
-  soilTempSensor.begin();
-
-  // Initialize LDR
-  pinMode(LDR_PIN, INPUT);
-
-  // Initialize rain sensor
-  pinMode(RAIN_POWER_PIN, OUTPUT);
-  digitalWrite(RAIN_POWER_PIN, LOW);
-
-  pinMode(RAIN_SENSOR_PIN, INPUT);
-
-  analogReadResolution(12);
-  analogSetPinAttenuation(RAIN_SENSOR_PIN, ADC_11db);
-
-  // Connect WiFi
-  connectWiFi();
-
-  // SSL certificate
-  espClient.setCACert(root_ca);
-
-  // MQTT
-  mqtt.setServer(MQTT_SERVER, MQTT_PORT);
+  espClient.setInsecure();
   mqtt.setBufferSize(512);
-
-  Serial.println("\nPlantSense system initialized!");
-  Serial.println("All six sensors ready.");
+  mqtt.setServer(MQTT_BROKER, MQTT_PORT);
+  mqtt.setCallback(mqttCallback);
 }
-
-// ==========================================
-// 12. MAIN LOOP
-// ==========================================
 
 void loop() {
-
-  // Check WiFi
-  if (WiFi.status() != WL_CONNECTED) {
-    connectWiFi();
-  }
-
-  // Check MQTT
   if (!mqtt.connected()) {
     reconnectMQTT();
   }
+  mqtt.loop(); // Runs continuously every ~1ms for instant button response
 
-  mqtt.loop();
+  if (pumpActive && (millis() - pumpStartTime >= MAX_PUMP_RUN_MS)) {
+    Serial.println("Safety cutoff reached -> Turning Pump & Light OFF");
+    setPumpAndLight(false);
+  }
 
-  // Publish every 2 seconds
-  if (millis() - lastPublish >= publishInterval) {
-
-    lastPublish = millis();
-
-    // --------------------------------------
-    // 1. SOIL MOISTURE
-    // --------------------------------------
-
-    int soilRaw = analogRead(SOIL_PIN);
-
-    // Calibration: dry = 2600, wet = 1800
-    int moisture = map(soilRaw, 2600, 1800, 0, 100);
-
-    moisture = constrain(moisture, 0, 100);
-
-    // --------------------------------------
-    // 2. DHT22
-    // --------------------------------------
-
-    float temperature = dht.readTemperature();
-    float humidity = dht.readHumidity();
-
-    char airTempText[16];
-    char humidityText[16];
-
-    if (isnan(temperature) || isnan(humidity)) {
-
-      Serial.println("DHT22 reading failed!");
-
-      strcpy(airTempText, "null");
-      strcpy(humidityText, "null");
-
-    } else {
-
-      snprintf(airTempText, sizeof(airTempText), "%.1f", temperature);
-
-      snprintf(humidityText, sizeof(humidityText), "%.1f", humidity);
-    }
-
-    // --------------------------------------
-    // 3. LDR LIGHT SENSOR
-    // --------------------------------------
-
-    int ldrValue = digitalRead(LDR_PIN);
-
-    String light = (ldrValue == LOW) ? "Bright" : "Dark";
-
-    // --------------------------------------
-    // 4. DS18B20 SOIL TEMPERATURE
-    // --------------------------------------
-
-    soilTempSensor.requestTemperatures();
-
-    float soilTemperature = soilTempSensor.getTempCByIndex(0);
-
-    char soilTempText[16];
-
-    if (soilTemperature == DEVICE_DISCONNECTED_C ||
-        isnan(soilTemperature)) {
-
-      Serial.println("DS18B20 reading failed!");
-
-      strcpy(soilTempText, "null");
-
-    } else {
-
-      snprintf(
-        soilTempText,
-        sizeof(soilTempText),
-        "%.2f",
-        soilTemperature
-      );
-    }
-
-    // --------------------------------------
-    // 5. RAIN SENSOR
-    // --------------------------------------
+  unsigned long interval = pumpActive ? 1000 : 2500;
+  if (millis() - lastTelemetryTime >= interval) {
+    lastTelemetryTime = millis();
 
     int rainRaw = readRainSensor();
+    int soilRaw = readSoilRaw();
+    int soilPercent = constrain(map(soilRaw, soilDryRaw, soilWetRaw, 0, 100), 0, 100);
 
-    const char* rainStatus = isRaining
-      ? "RAINING"
-      : "NOT RAINING";
+    float humidity = dht.readHumidity();
+    float airTemp = dht.readTemperature();
 
-    // --------------------------------------
-    // 6. CREATE JSON PAYLOAD
-    // --------------------------------------
-
-    char payload[512];
-
-    snprintf(
-      payload,
-      sizeof(payload),
-
-      "{\"moisture\":%d,"
-      "\"temperature\":%s,"
-      "\"humidity\":%s,"
-      "\"light\":\"%s\","
-      "\"soilTemperature\":%s,"
-      "\"rainRaw\":%d,"
-      "\"rainStatus\":\"%s\"}",
-
-      moisture,
-      airTempText,
-      humidityText,
-      light.c_str(),
-      soilTempText,
-      rainRaw,
-      rainStatus
-    );
-
-    // --------------------------------------
-    // 7. SERIAL MONITOR
-    // --------------------------------------
-
-    Serial.println("\n========== PLANTSENSE ==========");
-
-    Serial.print("Soil Moisture: ");
-    Serial.print(moisture);
-    Serial.println("%");
-
-    Serial.print("Air Temperature: ");
-    Serial.print(airTempText);
-    Serial.println(" C");
-
-    Serial.print("Air Humidity: ");
-    Serial.print(humidityText);
-    Serial.println("%");
-
-    Serial.print("Light: ");
-    Serial.println(light);
-
-    Serial.print("Soil Temperature: ");
-    Serial.print(soilTempText);
-    Serial.println(" C");
-
-    Serial.print("Rain Raw Value: ");
-    Serial.println(rainRaw);
-
-    Serial.print("Rain Status: ");
-    Serial.println(rainStatus);
-
-    Serial.println("================================");
-
-    Serial.print("MQTT Payload: ");
-    Serial.println(payload);
-
-    // --------------------------------------
-    // 8. PUBLISH TO MQTT
-    // --------------------------------------
-
-    if (mqtt.publish(MQTT_TOPIC, payload, false)) {
-
-      Serial.println("MQTT Published Successfully!");
-
-    } else {
-
-      Serial.println("MQTT Publish Failed!");
+    // Read previous non-blocking conversion and trigger next one
+    float t = soilTempSensor.getTempCByIndex(0);
+    if (t != DEVICE_DISCONNECTED_C && t > -50 && t < 100) {
+      cachedSoilTemp = t;
     }
+    soilTempSensor.requestTemperatures();
+
+    bool isBright = (digitalRead(LDR_DO_PIN) == LOW);
+
+    if (autoMode) {
+      if (isRaining && pumpActive) {
+        setPumpAndLight(false);
+      } else if (!pumpActive && !isRaining && soilPercent <= soilStartThreshold) {
+        setPumpAndLight(true);
+      } else if (pumpActive && soilPercent >= soilStopThreshold) {
+        setPumpAndLight(false);
+      }
+    }
+
+    StaticJsonDocument<320> doc;
+    doc["soil"] = soilPercent;
+    doc["soilRaw"] = soilRaw;
+    doc["rain"] = isRaining ? "RAINING" : "DRY";
+    doc["airTemp"] = isnan(airTemp) ? 0 : round(airTemp * 10) / 10.0;
+    doc["humidity"] = isnan(humidity) ? 0 : round(humidity * 10) / 10.0;
+    doc["soilTemp"] = round(cachedSoilTemp * 10) / 10.0;
+    doc["lightEnv"] = isBright ? "BRIGHT" : "DARK";
+    doc["pump"] = pumpActive ? "ON" : "OFF";
+    doc["indicatorLight"] = pumpActive ? "ON" : "OFF";
+    doc["mode"] = autoMode ? "AUTO" : "MANUAL";
+
+    char jsonBuffer[320];
+    serializeJson(doc, jsonBuffer);
+    mqtt.publish(TOPIC_TELEMETRY, jsonBuffer);
+    Serial.println(jsonBuffer);
   }
 }
